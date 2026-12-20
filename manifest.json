@@ -1,0 +1,9 @@
+{
+  "name": "Project ID 修改工具",
+  "short_name": "ID修改器",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#2563eb",
+  "icons": []
+}
