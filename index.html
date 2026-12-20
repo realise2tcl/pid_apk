@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PID 設定檔修改工具 v2</title>
+  <title>PID 設定檔修改工具 v3</title>
   <link rel="manifest" href="manifest.json">
   <style>
     body {
@@ -95,9 +95,9 @@
       line-height: 1.6;
     }
     .alert-ios {
-      background-color: #fff3cd;
-      border: 2px solid #ffc107;
-      color: #533f03;
+      background-color: #e3f2fd;
+      border: 2px solid #2196f3;
+      color: #0d47a1;
     }
     .alert-android {
       background-color: #e8f5e9;
@@ -110,7 +110,7 @@
 
 <div class="container">
   <h2>隨身碟 PID 修改工具</h2>
-  <div class="version-tag">v2.0 (支援 .ini 原格式匯出)</div>
+  <div class="version-tag">v3.0 (支援 iPhone 一步儲存到隨身碟)</div>
 
   <div class="step-box">
     <span class="step-title">1. 讀取隨身碟中的 project_id_modify.ini</span>
@@ -127,12 +127,10 @@
 
   <!-- iPhone 專用引導提示 -->
   <div id="iosGuide" class="alert-box alert-ios">
-    <strong>⚠️ iPhone 使用者請注意（最後一步）：</strong><br>
-    檔案已下載至手機，<strong>尚未寫入隨身碟</strong>！請依序操作：<br>
-    1. 若畫面跳出「下載」確認，請點擊 <strong>「下載」</strong>。<br>
-    2. 打開 iPhone 內建的 <strong>「檔案」App</strong> →「瀏覽」→「我的 iPhone」→「下載項目」。<br>
-    3. <strong>先將隨身碟裡的舊檔刪除</strong>（避免檔名變成 <code>(1).ini</code>）。<br>
-    4. 長按剛剛下載的 <code>project_id_modify.ini</code> 選「拷貝」，貼上到隨身碟根目錄即可！
+    <strong>📱 iPhone 一步存檔操作：</strong><br>
+    1. 在彈出的選單中往下滑，點選 <strong>「儲存到檔案」</strong>。<br>
+    2. 點擊左上角 <strong>「瀏覽」</strong> → 選擇你的 <strong>隨身碟</strong> 根目錄。<br>
+    3. 點擊右上角 <strong>「儲存」</strong> → 若跳出提示請點 <strong>「取代」</strong> 覆蓋舊檔即可！
   </div>
 
   <!-- Android / 通用成功提示 -->
@@ -143,7 +141,6 @@
 </div>
 
 <script>
-  // 主動解除舊版 Service Worker 快取，確保手機立刻載入最新版
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(registrations) {
       for (let registration of registrations) {
@@ -162,7 +159,6 @@
 
   let trailingNewline = '';
 
-  // 完整偵測所有 iPhone / iPad 瀏覽器（Safari, Chrome, LINE 等）
   const ua = navigator.userAgent || '';
   const isIOS = /iPad|iPhone|iPod|CriOS|FxiOS/.test(ua) || 
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -200,13 +196,25 @@
     const finalContent = newPid + trailingNewline;
     const fileName = 'project_id_modify.ini';
 
-    // 1. 先顯示對應裝置的操作提示框（確保 iPhone 絕對看得到引導）
-    if (isIOS) {
-      iosGuide.style.display = 'block';
-      iosGuide.scrollIntoView({ behavior: 'smooth' });
+    // 1. iPhone / iPad：優先呼叫 iOS 原生分享選單（「儲存到檔案」可直接選隨身碟並取代）
+    if (isIOS && navigator.canShare) {
+      const fileObj = new File([finalContent], fileName, { type: 'application/octet-stream' });
+      if (navigator.canShare({ files: [fileObj] })) {
+        iosGuide.style.display = 'block';
+        try {
+          await navigator.share({
+            files: [fileObj],
+            title: fileName
+          });
+          return;
+        } catch (err) {
+          // 若使用者主動取消分享視窗則直接結束；若是瀏覽器不支援則往下走傳統下載備案
+          if (err.name === 'AbortError') return;
+        }
+      }
     }
 
-    // 2. Android Chrome / 電腦版瀏覽器：嘗試直接覆寫隨身碟原檔
+    // 2. Android Chrome / 電腦版瀏覽器：直接開啟資料夾視窗覆寫隨身碟原檔
     if (!isIOS && 'showSaveFilePicker' in window) {
       try {
         const handle = await window.showSaveFilePicker({
@@ -220,7 +228,7 @@
         await writable.write(finalContent);
         await writable.close();
 
-        androidMsg.innerHTML = `已成功將 PID <strong>${newPid}</strong> 直接寫入你指定的位置（副檔名為 .ini）！`;
+        androidMsg.innerHTML = `已成功將 PID <strong>${newPid}</strong> 直接寫入你指定的位置！`;
         androidGuide.style.display = 'block';
         return;
       } catch (err) {
@@ -228,7 +236,7 @@
       }
     }
 
-    // 3. 使用 application/octet-stream 強制鎖定 .ini 副檔名，防止 iOS/Android 自動變成 .txt
+    // 3. 備援方案：傳統檔案下載
     const blob = new Blob([finalContent], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -239,8 +247,11 @@
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    if (!isIOS) {
-      androidMsg.innerHTML = `新的設定檔 <code>project_id_modify.ini</code>（PID：<strong>${newPid}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請打開「檔案管理」將它複製並貼上至 <strong>USB 隨身碟根目錄</strong> 覆蓋原檔即可。`;
+    if (isIOS) {
+      iosGuide.innerHTML = '⚠️ 檔案已下載至「檔案」App 的「下載項目」，請將它複製貼上至隨身碟根目錄取代舊檔。';
+      iosGuide.style.display = 'block';
+    } else {
+      androidMsg.innerHTML = `新的設定檔 <code>project_id_modify.ini</code>（PID：<strong>${newPid}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請將它複製並貼上至 <strong>USB 隨身碟根目錄</strong> 覆蓋原檔即可。`;
       androidGuide.style.display = 'block';
     }
   });
