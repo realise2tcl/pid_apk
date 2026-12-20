@@ -2,56 +2,232 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Project ID 修改工具</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PID 設定檔修改工具</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2563eb">
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 20px; background: #f3f4f6; color: #1f2937; display: flex; justify-content: center; }
-    .card { width: 100%; max-width: 420px; background: #fff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    h1 { font-size: 1.25rem; margin: 0 0 8px 0; text-align: center; }
-    .subtitle { font-size: 0.85rem; color: #6b7280; text-align: center; margin-bottom: 20px; }
-    .status-box { background: #f9fafb; border: 1px solid #e5e7eb; padding: 12px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 16px; word-break: break-all; }
-    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
-    input[type="text"] { width: 100%; padding: 12px; font-size: 1.1rem; border: 2px solid #d1d5db; border-radius: 8px; margin-bottom: 16px; }
-    input[type="text"]:disabled { background: #e5e7eb; color: #6b7280; }
-    input[type="text"]:focus { outline: none; border-color: #2563eb; }
-    .btn-group { display: flex; flex-direction: column; gap: 10px; }
-    button { width: 100%; padding: 14px; font-size: 1rem; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-load { background: #2563eb; color: white; }
-    .btn-edit { background: #f59e0b; color: white; }
-    .btn-save { background: #10b981; color: white; }
-    .btn-new { background: #e5e7eb; color: #374151; font-size: 0.85rem; padding: 10px; margin-top: 12px; }
-    .msg { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 0.9rem; text-align: center; display: none; }
-    .msg.success { display: block; background: #d1fae5; color: #065f46; }
-    .msg.error { display: block; background: #fee2e2; color: #991b1b; }
-    .msg.info { display: block; background: #dbeafe; color: #1e40af; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: #ffffff;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #1a73e8;
+      text-align: center;
+    }
+    .step-box {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .step-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+      display: block;
+      color: #202124;
+    }
+    input[type="file"], input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+    input[type="text"] {
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #1a73e8;
+      text-align: center;
+    }
+    .current-info {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #666;
+      text-align: center;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn:disabled {
+      background-color: #b0c4de;
+      cursor: not-allowed;
+    }
+    .alert-box {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .alert-ios {
+      background-color: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #5d4037;
+    }
+    .alert-android {
+      background-color: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      color: #1b5e20;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Project ID 修改工具</h1>
-    <div class="subtitle">目標檔案：project_id_modify.ini</div>
 
-    <div class="status-box" id="fileStatus">尚未載入檔案</div>
+<div class="container">
+  <h2>隨身碟 PID 修改工具</h2>
 
-    <label for="idInput">目前數值（僅限純數字）：</label>
-    <input type="text" id="idInput" inputmode="numeric" pattern="[0-9]*" placeholder="請先載入檔案..." disabled>
-
-    <div class="btn-group">
-      <button class="btn-load" id="btnLoad">1. 載入</button>
-      <button class="btn-edit" id="btnEdit" disabled>2. 修改</button>
-      <button class="btn-save" id="btnSave" disabled>3. 儲存</button>
-    </div>
-
-    <button class="btn-new" id="btnCreateBlank">若隨身碟無此檔，點此產生空白 project_id_modify.ini</button>
-
-    <div class="msg" id="msgBox"></div>
-    <input type="file" id="fallbackFileInput" accept=".ini" style="display:none">
+  <div class="step-box">
+    <span class="step-title">1. 讀取隨身碟中的 project_id_modify.ini</span>
+    <input type="file" id="fileInput" accept=".ini">
   </div>
 
-  <script src="app.js"></script>
+  <div class="step-box">
+    <span class="step-title">2. 輸入新的 PID 數字</span>
+    <input type="text" id="pidInput" inputmode="numeric" pattern="[0-9]*" placeholder="請先讀取檔案..." disabled>
+    <div class="current-info" id="originalInfo">尚未讀取檔案</div>
+  </div>
+
+  <button id="saveBtn" class="btn" disabled>3. 儲存修改後的設定檔</button>
+
+  <!-- iPhone 專用引導提示 -->
+  <div id="iosGuide" class="alert-box alert-ios">
+    <strong>⚠️ iPhone 使用者請注意（最後一步）：</strong><br>
+    因 iPhone 系統安全限制，檔案已先存入手機「下載項目」，<strong>尚未寫入隨身碟</strong>！請依序操作：<br>
+    1. 打開 iPhone 內建的 <strong>「檔案」App</strong>。<br>
+    2. 進入「瀏覽」→「我的 iPhone」→「下載項目」。<br>
+    3. <strong>先將隨身碟裡的舊檔刪除</strong>（避免檔名變成 <code>(1).ini</code>）。<br>
+    4. 長按剛剛下載的 <code>project_id_modify.ini</code> 選「拷貝」，貼上到隨身碟根目錄即可完成！
+  </div>
+
+  <!-- Android / 通用成功提示 -->
+  <div id="androidGuide" class="alert-box alert-android">
+    <strong>✅ 儲存完成！</strong><br>
+    <span id="androidMsg"></span>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  const fileInput = document.getElementById('fileInput');
+  const pidInput = document.getElementById('pidInput');
+  const originalInfo = document.getElementById('originalInfo');
+  const saveBtn = document.getElementById('saveBtn');
+  const iosGuide = document.getElementById('iosGuide');
+  const androidGuide = document.getElementById('androidGuide');
+  const androidMsg = document.getElementById('androidMsg');
+
+  let trailingNewline = '';
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  fileInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    iosGuide.style.display = 'none';
+    androidGuide.style.display = 'none';
+
+    const text = await file.text();
+    // 保留原檔結尾的換行符號（如有），確保電視讀取格式一致
+    const newlineMatch = text.match(/(\r?\n)+$/);
+    trailingNewline = newlineMatch ? newlineMatch[0] : '';
+
+    const cleanNumber = text.replace(/[^0-9]/g, '');
+    pidInput.value = cleanNumber;
+    originalInfo.textContent = `目前檔案內 PID 為：${cleanNumber || '無數字'}`;
+
+    pidInput.disabled = false;
+    saveBtn.disabled = false;
+  });
+
+  // 強制只允許輸入純數字，防止誤打空格或英文字母
+  pidInput.addEventListener('input', () => {
+    pidInput.value = pidInput.value.replace(/[^0-9]/g, '');
+  });
+
+  saveBtn.addEventListener('click', async () => {
+    const newPid = pidInput.value.trim();
+    if (!newPid) {
+      alert('請輸入有效的 PID 數字！');
+      return;
+    }
+
+    const finalContent = newPid + trailingNewline;
+    const fileName = 'project_id_modify.ini';
+
+    // Android Chrome / 電腦版瀏覽器：支援直接挑選隨身碟原檔覆寫
+    if (!isIOS && 'showSaveFilePicker' in window) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: fileName,
+          types: [{
+            description: 'INI 設定檔',
+            accept: { 'text/plain': ['.ini'] }
+          }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(finalContent);
+        await writable.close();
+
+        androidMsg.innerHTML = `已成功將 PID <strong>${newPid}</strong> 直接寫入你指定的位置！`;
+        androidGuide.style.display = 'block';
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    // iPhone 或不支援直接寫入的瀏覽器：標準下載 + 引導步驟
+    const blob = new Blob([finalContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    if (isIOS) {
+      iosGuide.style.display = 'block';
+    } else {
+      androidMsg.innerHTML = `新的設定檔（PID：<strong>${newPid}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請打開「檔案管理」將它複製並貼上至 <strong>USB 隨身碟根目錄</strong> 覆蓋原檔即可。`;
+      androidGuide.style.display = 'block';
+    }
+  });
+</script>
+
 </body>
 </html>
