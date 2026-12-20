@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PID 設定檔修改工具 v3</title>
+  <title>PID 設定檔修改工具 v4</title>
   <link rel="manifest" href="manifest.json">
   <style>
     body {
@@ -95,14 +95,23 @@
       line-height: 1.6;
     }
     .alert-ios {
-      background-color: #e3f2fd;
-      border: 2px solid #2196f3;
-      color: #0d47a1;
+      background-color: #fff8e1;
+      border: 2px solid #ffb300;
+      color: #4e342e;
     }
     .alert-android {
       background-color: #e8f5e9;
       border: 2px solid #4caf50;
       color: #1b5e20;
+    }
+    .badge-info {
+      display: inline-block;
+      background: #d32f2f;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 14px;
     }
   </style>
 </head>
@@ -110,7 +119,7 @@
 
 <div class="container">
   <h2>隨身碟 PID 修改工具</h2>
-  <div class="version-tag">v3.0 (支援 iPhone 一步儲存到隨身碟)</div>
+  <div class="version-tag">v4.0 (防呆辨識版)</div>
 
   <div class="step-box">
     <span class="step-title">1. 讀取隨身碟中的 project_id_modify.ini</span>
@@ -125,12 +134,12 @@
 
   <button id="saveBtn" class="btn" disabled>3. 儲存修改後的設定檔</button>
 
-  <!-- iPhone 專用引導提示 -->
+  <!-- iPhone 專用防呆引導提示 -->
   <div id="iosGuide" class="alert-box alert-ios">
-    <strong>📱 iPhone 一步存檔操作：</strong><br>
-    1. 在彈出的選單中往下滑，點選 <strong>「儲存到檔案」</strong>。<br>
-    2. 點擊左上角 <strong>「瀏覽」</strong> → 選擇你的 <strong>隨身碟</strong> 根目錄。<br>
-    3. 點擊右上角 <strong>「儲存」</strong> → 若跳出提示請點 <strong>「取代」</strong> 覆蓋舊檔即可！
+    <strong>🛡️ iPhone 防呆存檔提示：</strong><br>
+    本次產生的新檔大小為：<span class="badge-info" id="iosFileSize"></span><br>
+    1. 在彈出選單點選 <strong>「儲存到檔案」</strong> 存進隨身碟。<br>
+    2. 因 iOS 外接隨身碟機制不會自動覆蓋舊檔，存好後請打開「檔案」App，<strong>保留大小為 <span id="iosFileSizeText"></span> 的最新檔案</strong>，把另一個舊檔刪除即可！
   </div>
 
   <!-- Android / 通用成功提示 -->
@@ -154,6 +163,8 @@
   const originalInfo = document.getElementById('originalInfo');
   const saveBtn = document.getElementById('saveBtn');
   const iosGuide = document.getElementById('iosGuide');
+  const iosFileSize = document.getElementById('iosFileSize');
+  const iosFileSizeText = document.getElementById('iosFileSizeText');
   const androidGuide = document.getElementById('androidGuide');
   const androidMsg = document.getElementById('androidMsg');
 
@@ -176,7 +187,7 @@
 
     const cleanNumber = text.replace(/[^0-9]/g, '');
     pidInput.value = cleanNumber;
-    originalInfo.textContent = `目前檔案內 PID 為：${cleanNumber || '無數字'}`;
+    originalInfo.textContent = `目前檔案內 PID 為：${cleanNumber || '無數字'}（原大小 ${file.size} byte）`;
 
     pidInput.disabled = false;
     saveBtn.disabled = false;
@@ -195,11 +206,14 @@
 
     const finalContent = newPid + trailingNewline;
     const fileName = 'project_id_modify.ini';
+    const fileObj = new File([finalContent], fileName, { type: 'application/octet-stream' });
+    const exactBytes = `${fileObj.size} byte`;
 
-    // 1. iPhone / iPad：優先呼叫 iOS 原生分享選單（「儲存到檔案」可直接選隨身碟並取代）
+    // 1. iPhone / iPad：顯示精準 Byte 大小並呼叫原生分享選單
     if (isIOS && navigator.canShare) {
-      const fileObj = new File([finalContent], fileName, { type: 'application/octet-stream' });
       if (navigator.canShare({ files: [fileObj] })) {
+        iosFileSize.textContent = exactBytes;
+        iosFileSizeText.textContent = exactBytes;
         iosGuide.style.display = 'block';
         try {
           await navigator.share({
@@ -208,7 +222,6 @@
           });
           return;
         } catch (err) {
-          // 若使用者主動取消分享視窗則直接結束；若是瀏覽器不支援則往下走傳統下載備案
           if (err.name === 'AbortError') return;
         }
       }
@@ -236,7 +249,7 @@
       }
     }
 
-    // 3. 備援方案：傳統檔案下載
+    // 3. 備援方案
     const blob = new Blob([finalContent], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -248,10 +261,11 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     if (isIOS) {
-      iosGuide.innerHTML = '⚠️ 檔案已下載至「檔案」App 的「下載項目」，請將它複製貼上至隨身碟根目錄取代舊檔。';
+      iosFileSize.textContent = exactBytes;
+      iosFileSizeText.textContent = exactBytes;
       iosGuide.style.display = 'block';
     } else {
-      androidMsg.innerHTML = `新的設定檔 <code>project_id_modify.ini</code>（PID：<strong>${newPid}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請將它複製並貼上至 <strong>USB 隨身碟根目錄</strong> 覆蓋原檔即可。`;
+      androidMsg.innerHTML = `新的設定檔 <code>project_id_modify.ini</code>（PID：<strong>${newPid}</strong>，大小 <strong>${exactBytes}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請將它複製並貼上至 <strong>USB 隨身碟根目錄</strong> 覆蓋原檔即可。`;
       androidGuide.style.display = 'block';
     }
   });
