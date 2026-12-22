@@ -2,160 +2,355 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>瑞林北修_隨身碟PID設定檔產生器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>瑞林北修 PID 產生器</title>
   <link rel="manifest" href="manifest.json">
   <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --primary-light: #e8f0fe;
+      --danger: #d93025;
+      --danger-bg: #fce8e6;
+      --danger-border: #f6aea9;
+      --success: #1e8e3e;
+      --success-bg: #e6f4ea;
+      --surface: #ffffff;
+      --bg-gradient: linear-gradient(135deg, #eef2f6 0%, #dfe7f1 100%);
+      --text-main: #1f2937;
+      --text-sub: #4b5563;
+      --border-subtle: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f4f6f9;
-      color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
       margin: 0;
-      padding: 20px;
+      padding: 20px 16px;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
+      align-items: center;
     }
-    .container {
-      background: #ffffff;
-      max-width: 480px;
+
+    .app-window {
+      background: var(--surface);
+      max-width: 460px;
       width: 100%;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 
+        0 20px 40px -10px rgba(15, 23, 42, 0.14),
+        0 4px 12px -2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(255, 255, 255, 0.8) inset;
     }
-    h2 {
-      margin-top: 0;
+
+    .window-header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      padding: 22px 24px 20px;
+      color: #ffffff;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+    }
+
+    .window-header h1 {
+      margin: 0;
       font-size: 21px;
-      color: #1a73e8;
-      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     }
-    .version-tag {
-      text-align: center;
+
+    .badge-version {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
       font-size: 12px;
-      color: #888;
-      margin-top: -10px;
-      margin-bottom: 16px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(4px);
     }
-    .warning-banner {
-      background-color: #ffebee;
-      border: 2px solid #ef5350;
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      color: #b71c1c;
-      font-size: 15px;
-      line-height: 1.6;
+
+    .window-body {
+      padding: 22px 20px 24px;
     }
-    .step-box {
-      background: #f8f9fa;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
+
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+
+    .step-card.warning-card {
+      background: linear-gradient(180deg, #fff5f5 0%, #ffeaea 100%);
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--danger);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .step-num.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .step-num.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
     .step-title {
-      font-weight: bold;
-      margin-bottom: 10px;
-      display: block;
-      color: #202124;
-      font-size: 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
     }
+
+    .warning-card .step-title {
+      color: #991b1b;
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-sub);
+    }
+
+    .warning-card .step-desc {
+      color: #7f1d1d;
+    }
+
+    code.file-tag {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+
+    .input-wrapper {
+      margin-top: 12px;
+      position: relative;
+    }
+
     input[type="text"] {
       width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      border: 2px solid #1a73e8;
-      border-radius: 8px;
-      font-size: 24px;
-      font-weight: bold;
-      letter-spacing: 2px;
+      padding: 15px 16px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 3px;
       color: #1a73e8;
       text-align: center;
-      background-color: #ffffff;
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.08);
+      transition: all 0.2s ease;
     }
+
+    input[type="text"]::placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
     input[type="text"]:focus {
       outline: none;
-      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+      border-color: var(--primary);
+      box-shadow: 
+        inset 0 2px 4px rgba(15, 23, 42, 0.05),
+        0 0 0 4px rgba(26, 115, 232, 0.18);
     }
-    .hint-text {
+
+    .input-hint {
       margin-top: 8px;
-      font-size: 13px;
-      color: #666;
+      font-size: 12.5px;
+      color: #64748b;
       text-align: center;
     }
-    .btn {
+
+    .btn-3d {
       width: 100%;
-      padding: 15px;
-      background-color: #1a73e8;
-      color: white;
+      padding: 16px 20px;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
       border: none;
-      border-radius: 8px;
+      border-radius: 14px;
       font-size: 17px;
-      font-weight: bold;
+      font-weight: 700;
+      letter-spacing: 0.5px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 
+        0 5px 0 #1e3a8a,
+        0 10px 20px rgba(29, 78, 216, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: all 0.12s ease;
     }
-    .btn:disabled {
-      background-color: #b0c4de;
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 
+        0 1px 0 #1e3a8a,
+        0 4px 8px rgba(29, 78, 216, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-3d:disabled {
+      background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+      box-shadow: 0 4px 0 #64748b;
       cursor: not-allowed;
+      opacity: 0.85;
     }
-    .alert-box {
+
+    .result-box {
       display: none;
       margin-top: 18px;
       padding: 16px;
-      border-radius: 8px;
-      font-size: 15px;
+      border-radius: 12px;
+      font-size: 14.5px;
       line-height: 1.6;
+      animation: slideDown 0.25s ease-out;
     }
-    .alert-ios {
-      background-color: #e3f2fd;
-      border: 2px solid #2196f3;
-      color: #0d47a1;
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .alert-android {
-      background-color: #e8f5e9;
-      border: 2px solid #4caf50;
-      color: #1b5e20;
+
+    .result-ios {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #93c5fd;
+      border-left: 5px solid #2563eb;
+      color: #1e3a8a;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+
+    .result-android {
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1px solid #86efac;
+      border-left: 5px solid #16a34a;
+      color: #14532d;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.1);
+    }
+
+    .window-footer {
+      text-align: center;
+      padding: 12px 16px;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #64748b;
     }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <h2>瑞林北修_隨身碟PID設定檔產生器</h2>
-  <div class="version-tag">v5.0 (極簡版)</div>
-
-  <!-- 步驟一：醒目防呆提醒 -->
-  <div class="warning-banner">
-    <strong>🛑 第一步：先刪除隨身碟舊檔（必做）</strong><br>
-    請先打開手機的 <strong>「檔案」App</strong>，將隨身碟裡原本的 <code>project_id_modify.ini</code> <strong>刪除</strong>，避免產生兩個同名檔案導致電視讀錯！
+<div class="app-window">
+  <div class="window-header">
+    <h1>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+        <rect x="9" y="9" width="6" height="6"></rect>
+        <line x1="9" y1="1" x2="9" y2="4"></line>
+        <line x1="15" y1="1" x2="15" y2="4"></line>
+        <line x1="9" y1="20" x2="9" y2="23"></line>
+        <line x1="15" y1="20" x2="15" y2="23"></line>
+        <line x1="20" y1="9" x2="23" y2="9"></line>
+        <line x1="20" y1="14" x2="23" y2="14"></line>
+        <line x1="1" y1="9" x2="4" y2="9"></line>
+        <line x1="1" y1="14" x2="4" y2="14"></line>
+      </svg>
+      瑞林北修 PID 產生器
+    </h1>
   </div>
 
-  <!-- 步驟二：直接輸入數字 -->
-  <div class="step-box">
-    <span class="step-title">第二步：輸入新的 PID 數字</span>
-    <input type="text" id="pidInput" inputmode="numeric" pattern="[0-9]*" placeholder="例如：89974" autofocus>
-    <div class="hint-text">僅限輸入純數字，系統將自動產生 project_id_modify.ini</div>
+  <div class="window-body">
+    <div class="step-card warning-card">
+      <div class="step-header">
+        <span class="step-num red">1</span>
+        <span class="step-title">必做-先刪除隨身碟舊檔</span>
+      </div>
+      <p class="step-desc">
+        請先打開手機<strong>「檔案」App</strong>，將隨身碟根目錄原本的 <code class="file-tag">project_id_modify.ini</code> <strong>刪除</strong>，避免產生重複檔案導致電視判讀錯誤。
+      </p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">
+        <span class="step-num blue">2</span>
+        <span class="step-title">輸入新的 PID 數字</span>
+      </div>
+      <div class="input-wrapper">
+        <input type="text" id="pidInput" inputmode="numeric" pattern="[0-9]*" placeholder="" autofocus>
+      </div>
+      <div class="input-hint">自動過濾非數字字元 • 匯出檔名：<code class="file-tag" style="color:#1a73e8;">project_id_modify.ini</code></div>
+    </div>
+
+    <button id="saveBtn" class="btn-3d" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+        <polyline points="7 3 7 8 15 8"></polyline>
+      </svg>
+      產生並儲存到隨身碟
+    </button>
+
+    <div id="iosGuide" class="result-box result-ios">
+      <strong>📱 iPhone 最後一步操作：</strong><br>
+      1. 在彈出的系統選單往下滑，點選 <strong>「儲存到檔案」</strong>。<br>
+      2. 選擇你的 <strong>隨身碟根目錄</strong>，點擊右上角 <strong>「儲存」</strong> 即完成！
+    </div>
+
+    <div id="androidGuide" class="result-box result-android">
+      <strong>✅ 儲存完成！</strong><br>
+      <span id="androidMsg"></span>
+    </div>
   </div>
 
-  <!-- 步驟三：匯出儲存 -->
-  <button id="saveBtn" class="btn" disabled>第三步：產生並儲存到隨身碟</button>
-
-  <!-- iPhone 專用引導提示 -->
-  <div id="iosGuide" class="alert-box alert-ios">
-    <strong>📱 iPhone 最後一步操作：</strong><br>
-    1. 在彈出選單往下滑，點選 <strong>「儲存到檔案」</strong>。<br>
-    2. 選擇你的 <strong>隨身碟根目錄</strong>，點擊右上角 <strong>「儲存」</strong> 即完成！
-  </div>
-
-  <!-- Android / 通用成功提示 -->
-  <div id="androidGuide" class="alert-box alert-android">
-    <strong>✅ 儲存完成！</strong><br>
-    <span id="androidMsg"></span>
+  <div class="window-footer">
+    離線本機運算 • 支援 iOS (Safari) 與 Android (Chrome)
   </div>
 </div>
 
 <script>
-  // 主動清除舊版快取，確保載入最新畫面
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(registrations) {
       for (let registration of registrations) {
@@ -174,7 +369,6 @@
   const isIOS = /iPad|iPhone|iPod|CriOS|FxiOS/.test(ua) || 
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-  // 即時過濾非數字字元，並控制按鈕狀態
   pidInput.addEventListener('input', () => {
     pidInput.value = pidInput.value.replace(/[^0-9]/g, '');
     saveBtn.disabled = pidInput.value.trim().length === 0;
@@ -189,7 +383,6 @@
     const fileName = 'project_id_modify.ini';
     const fileObj = new File([newPid], fileName, { type: 'application/octet-stream' });
 
-    // 1. iPhone / iPad：呼叫原生分享選單直接「儲存到檔案」
     if (isIOS && navigator.canShare) {
       if (navigator.canShare({ files: [fileObj] })) {
         iosGuide.style.display = 'block';
@@ -205,7 +398,6 @@
       }
     }
 
-    // 2. Android Chrome / 電腦版瀏覽器：直接開啟資料夾視窗存檔
     if (!isIOS && 'showSaveFilePicker' in window) {
       try {
         const handle = await window.showSaveFilePicker({
@@ -219,7 +411,7 @@
         await writable.write(newPid);
         await writable.close();
 
-        androidMsg.innerHTML = `已成功將 PID <strong>${newPid}</strong> 寫入隨身碟（<code>project_id_modify.ini</code>）！`;
+        androidMsg.innerHTML = `已成功將 PID <strong>${newPid}</strong> 寫入隨身碟（<code class="file-tag" style="color:#15803d;">project_id_modify.ini</code>）！`;
         androidGuide.style.display = 'block';
         return;
       } catch (err) {
@@ -227,7 +419,6 @@
       }
     }
 
-    // 3. 備援方案：標準下載
     const blob = new Blob([newPid], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -242,11 +433,10 @@
       iosGuide.innerHTML = '⚠️ 檔案已下載至「檔案」App 的「下載項目」，請將它移動至隨身碟根目錄即可。';
       iosGuide.style.display = 'block';
     } else {
-      androidMsg.innerHTML = `設定檔 <code>project_id_modify.ini</code>（PID：<strong>${newPid}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請將它移動至 <strong>USB 隨身碟根目錄</strong> 即可。`;
+      androidMsg.innerHTML = `設定檔 <code class="file-tag" style="color:#15803d;">project_id_modify.ini</code>（PID：<strong>${newPid}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請將它移動至 <strong>USB 隨身碟根目錄</strong> 即可。`;
       androidGuide.style.display = 'block';
     }
   });
 </script>
-
 </body>
 </html>
