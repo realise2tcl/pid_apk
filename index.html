@@ -6,437 +6,77 @@
   <title>瑞林北修 PID 產生器</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    :root {
-      --primary: #1a73e8;
-      --primary-dark: #1557b0;
-      --primary-light: #e8f0fe;
-      --danger: #d93025;
-      --danger-bg: #fce8e6;
-      --danger-border: #f6aea9;
-      --success: #1e8e3e;
-      --success-bg: #e6f4ea;
-      --surface: #ffffff;
-      --bg-gradient: linear-gradient(135deg, #eef2f6 0%, #dfe7f1 100%);
-      --text-main: #1f2937;
-      --text-sub: #4b5563;
-      --border-subtle: #e5e7eb;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
-      background: var(--bg-gradient);
-      color: var(--text-main);
-      margin: 0;
-      padding: 20px 16px;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .app-window {
-      background: var(--surface);
-      max-width: 460px;
-      width: 100%;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 
-        0 20px 40px -10px rgba(15, 23, 42, 0.14),
-        0 4px 12px -2px rgba(15, 23, 42, 0.06),
-        0 0 0 1px rgba(255, 255, 255, 0.8) inset;
-    }
-
-    .window-header {
-      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
-      padding: 22px 24px 20px;
-      color: #ffffff;
-      text-align: center;
-      position: relative;
-      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
-    }
-
-    .window-header h1 {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-    }
-
-    .badge-version {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 3px 12px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      backdrop-filter: blur(4px);
-    }
-
-    .window-body {
-      padding: 22px 20px 24px;
-    }
-
-    .step-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .step-card.warning-card {
-      background: linear-gradient(180deg, #fff5f5 0%, #ffeaea 100%);
-      border: 1px solid #fecaca;
-      border-left: 5px solid var(--danger);
-    }
-
-    .step-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .step-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      flex-shrink: 0;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-    }
-
-    .step-num.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .step-num.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-
-    .step-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .warning-card .step-title {
-      color: #991b1b;
-    }
-
-    .step-desc {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--text-sub);
-    }
-
-    .warning-card .step-desc {
-      color: #7f1d1d;
-    }
-
-    code.file-tag {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      font-weight: 600;
-      color: #b91c1c;
-    }
-
-    .input-wrapper {
-      margin-top: 12px;
-      position: relative;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 15px 16px;
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: #1a73e8;
-      text-align: center;
-      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.08);
-      transition: all 0.2s ease;
-    }
-
-    input[type="text"]::placeholder {
-      color: #94a3b8;
-      font-weight: 500;
-      font-size: 18px;
-      letter-spacing: 1px;
-    }
-
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 
-        inset 0 2px 4px rgba(15, 23, 42, 0.05),
-        0 0 0 4px rgba(26, 115, 232, 0.18);
-    }
-
-    .input-hint {
-      margin-top: 8px;
-      font-size: 12.5px;
-      color: #64748b;
-      text-align: center;
-    }
-
-    .btn-3d {
-      width: 100%;
-      padding: 16px 20px;
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: 14px;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 
-        0 5px 0 #1e3a8a,
-        0 10px 20px rgba(29, 78, 216, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: all 0.12s ease;
-    }
-
-    .btn-3d:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 
-        0 1px 0 #1e3a8a,
-        0 4px 8px rgba(29, 78, 216, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-3d:disabled {
-      background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
-      box-shadow: 0 4px 0 #64748b;
-      cursor: not-allowed;
-      opacity: 0.85;
-    }
-
-    .result-box {
-      display: none;
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      font-size: 14.5px;
-      line-height: 1.6;
-      animation: slideDown 0.25s ease-out;
-    }
-
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .result-ios {
-      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-      border: 1px solid #93c5fd;
-      border-left: 5px solid #2563eb;
-      color: #1e3a8a;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
-    }
-
-    .result-android {
-      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
-      border: 1px solid #86efac;
-      border-left: 5px solid #16a34a;
-      color: #14532d;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.1);
-    }
-
-    .window-footer {
-      text-align: center;
-      padding: 12px 16px;
-      background: #f1f5f9;
-      border-top: 1px solid #e2e8f0;
-      font-size: 12px;
-      color: #64748b;
-    }
+    :root{--primary:#1a73e8;--danger:#d93025;--surface:#ffffff;--bg-gradient:linear-gradient(135deg,#eef2f6 0%,#dfe7f1 100%);--text-main:#1f2937;--text-sub:#4b5563}
+    *{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+    input{-webkit-user-select:text;user-select:text}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",Roboto,sans-serif;background:var(--bg-gradient);color:var(--text-main);margin:0;padding:20px 16px;min-height:100vh;display:flex;justify-content:center;align-items:center}
+    .app-window{background:var(--surface);max-width:460px;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 20px 40px -10px rgba(15,23,42,.14),0 4px 12px -2px rgba(15,23,42,.06),0 0 0 1px rgba(255,255,255,.8) inset}
+    .window-header{background:linear-gradient(135deg,#1a73e8 0%,#0d47a1 100%);padding:22px 24px 20px;color:#fff;text-align:center;position:relative;box-shadow:0 4px 12px rgba(26,115,232,.25)}
+    .window-header h1{margin:0;font-size:21px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:8px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+    .badge-version{display:inline-block;margin-top:8px;padding:3px 12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:12px;font-weight:500;letter-spacing:.5px;backdrop-filter:blur(4px)}
+    .window-body{padding:22px 20px 24px}
+    .step-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:18px;box-shadow:0 2px 6px rgba(15,23,42,.03)}
+    .step-card.warning-card{background:linear-gradient(180deg,#fff5f5 0%,#ffeaea 100%);border:1px solid #fecaca;border-left:5px solid var(--danger)}
+    .step-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .step-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+    .step-num.red{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+    .step-num.blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+    .step-title{font-size:15.5px;font-weight:700;color:var(--text-main)}
+    .warning-card .step-title{color:#991b1b}
+    .step-desc{margin:0;font-size:14px;line-height:1.55;color:var(--text-sub)}
+    .warning-card .step-desc{color:#7f1d1d}
+    code.file-tag{background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.1);padding:1px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:600;color:#b91c1c}
+    .input-wrapper{margin-top:12px;position:relative}
+    input[type="text"]{width:100%;padding:15px 16px;background:#fff;border:2px solid #cbd5e1;border-radius:12px;font-size:28px;font-weight:800;letter-spacing:3px;color:#1a73e8;text-align:center;box-shadow:inset 0 2px 5px rgba(15,23,42,.08);transition:all .2s ease}
+    input[type="text"]::placeholder{color:#94a3b8;font-weight:500;font-size:18px;letter-spacing:1px}
+    input[type="text"]:focus{outline:none;border-color:var(--primary);box-shadow:inset 0 2px 4px rgba(15,23,42,.05),0 0 0 4px rgba(26,115,232,.18)}
+    .input-hint{margin-top:8px;font-size:12.5px;color:#64748b;text-align:center}
+    .btn-3d{width:100%;padding:16px 20px;background:linear-gradient(180deg,#2563eb 0%,#1d4ed8 100%);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 0 #1e3a8a,0 10px 20px rgba(29,78,216,.3),inset 0 1px 0 rgba(255,255,255,.35);transition:all .12s ease}
+    .btn-3d:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #1e3a8a,0 4px 8px rgba(29,78,216,.25),inset 0 1px 0 rgba(255,255,255,.2)}
+    .btn-3d:disabled{background:linear-gradient(180deg,#cbd5e1 0%,#94a3b8 100%);box-shadow:0 4px 0 #64748b;cursor:not-allowed;opacity:.85}
+    .result-box{display:none;margin-top:18px;padding:16px;border-radius:12px;font-size:14.5px;line-height:1.6;animation:slideDown .25s ease-out}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    .result-ios{background:linear-gradient(180deg,#eff6ff 0%,#dbeafe 100%);border:1px solid #93c5fd;border-left:5px solid #2563eb;color:#1e3a8a;box-shadow:0 4px 12px rgba(37,99,235,.1)}
+    .result-android{background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 100%);border:1px solid #86efac;border-left:5px solid #16a34a;color:#14532d;box-shadow:0 4px 12px rgba(22,163,74,.1)}
+    .window-footer{text-align:center;padding:12px 16px;background:#f1f5f9;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b}
   </style>
 </head>
-<body>
-
+<body oncontextmenu="return false;">
 <div class="app-window">
   <div class="window-header">
     <h1>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
-        <rect x="9" y="9" width="6" height="6"></rect>
-        <line x1="9" y1="1" x2="9" y2="4"></line>
-        <line x1="15" y1="1" x2="15" y2="4"></line>
-        <line x1="9" y1="20" x2="9" y2="23"></line>
-        <line x1="15" y1="20" x2="15" y2="23"></line>
-        <line x1="20" y1="9" x2="23" y2="9"></line>
-        <line x1="20" y1="14" x2="23" y2="14"></line>
-        <line x1="1" y1="9" x2="4" y2="9"></line>
-        <line x1="1" y1="14" x2="4" y2="14"></line>
-      </svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
       瑞林北修 PID 產生器
     </h1>
+    <div class="badge-version"></div>
   </div>
-
   <div class="window-body">
     <div class="step-card warning-card">
-      <div class="step-header">
-        <span class="step-num red">1</span>
-        <span class="step-title">必做-先刪除隨身碟舊檔</span>
-      </div>
-      <p class="step-desc">
-        請先打開手機<strong>「檔案」App</strong>，將隨身碟根目錄原本的 <code class="file-tag">project_id_modify.ini</code> <strong>刪除</strong>，避免產生重複檔案導致電視判讀錯誤。
-      </p>
+      <div class="step-header"><span class="step-num red">1</span><span class="step-title">先刪除隨身碟舊檔（必做）</span></div>
+      <p class="step-desc">請先打開手機<strong>「檔案」App</strong>，將隨身碟根目錄原本的 <code class="file-tag">project_id_modify.ini</code> <strong>刪除</strong>，避免產生重複檔案導致電視判讀錯誤。</p>
     </div>
-
     <div class="step-card">
-      <div class="step-header">
-        <span class="step-num blue">2</span>
-        <span class="step-title">輸入新的 PID 數字</span>
-      </div>
-      <div class="input-wrapper">
-        <input type="text" id="pidInput" inputmode="numeric" pattern="[0-9]*" placeholder="" autofocus>
-      </div>
-      <div class="input-hint">自動過濾非數字字元 • 匯出檔名：<code class="file-tag" style="color:#1a73e8;">project_id_modify.ini</code></div>
+      <div class="step-header"><span class="step-num blue">2</span><span class="step-title">輸入新的 PID 數字</span></div>
+      <div class="input-wrapper"><input type="text" id="pidInput" inputmode="numeric" pattern="[0-9]*" placeholder="" autofocus></div>
+      <div class="input-hint">匯出檔名：<code class="file-tag" style="color:#1a73e8;">project_id_modify.ini</code></div>
     </div>
-
     <button id="saveBtn" class="btn-3d" disabled>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-        <polyline points="17 21 17 13 7 13 7 21"></polyline>
-        <polyline points="7 3 7 8 15 8"></polyline>
-      </svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
       產生並儲存到隨身碟
     </button>
-
     <div id="iosGuide" class="result-box result-ios">
       <strong>📱 iPhone 最後一步操作：</strong><br>
       1. 在彈出的系統選單往下滑，點選 <strong>「儲存到檔案」</strong>。<br>
       2. 選擇你的 <strong>隨身碟根目錄</strong>，點擊右上角 <strong>「儲存」</strong> 即完成！
     </div>
-
     <div id="androidGuide" class="result-box result-android">
-      <strong>✅ 儲存完成！</strong><br>
-      <span id="androidMsg"></span>
+      <strong>✅ 儲存完成！</strong><br><span id="androidMsg"></span>
     </div>
   </div>
-
-  <div class="window-footer">
-    離線本機運算 • 支援 iOS (Safari) 與 Android (Chrome)
-  </div>
+  <div class="window-footer">離線本機運算 • 支援 iOS (Safari) 與 Android (Chrome)</div>
 </div>
-
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function(registrations) {
-      for (let registration of registrations) {
-        registration.unregister();
-      }
-    });
-  }
-
-  const pidInput = document.getElementById('pidInput');
-  const saveBtn = document.getElementById('saveBtn');
-  const iosGuide = document.getElementById('iosGuide');
-  const androidGuide = document.getElementById('androidGuide');
-  const androidMsg = document.getElementById('androidMsg');
-
-  const ua = navigator.userAgent || '';
-  const isIOS = /iPad|iPhone|iPod|CriOS|FxiOS/.test(ua) || 
-                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-  pidInput.addEventListener('input', () => {
-    pidInput.value = pidInput.value.replace(/[^0-9]/g, '');
-    saveBtn.disabled = pidInput.value.trim().length === 0;
-    iosGuide.style.display = 'none';
-    androidGuide.style.display = 'none';
-  });
-
-  saveBtn.addEventListener('click', async () => {
-    const newPid = pidInput.value.trim();
-    if (!newPid) return;
-
-    const fileName = 'project_id_modify.ini';
-    const fileObj = new File([newPid], fileName, { type: 'application/octet-stream' });
-
-    if (isIOS && navigator.canShare) {
-      if (navigator.canShare({ files: [fileObj] })) {
-        iosGuide.style.display = 'block';
-        try {
-          await navigator.share({
-            files: [fileObj],
-            title: fileName
-          });
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
-        }
-      }
-    }
-
-    if (!isIOS && 'showSaveFilePicker' in window) {
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: fileName,
-          types: [{
-            description: 'INI 設定檔',
-            accept: { 'application/octet-stream': ['.ini'] }
-          }]
-        });
-        const writable = await handle.createWritable();
-        await writable.write(newPid);
-        await writable.close();
-
-        androidMsg.innerHTML = `已成功將 PID <strong>${newPid}</strong> 寫入隨身碟（<code class="file-tag" style="color:#15803d;">project_id_modify.ini</code>）！`;
-        androidGuide.style.display = 'block';
-        return;
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-      }
-    }
-
-    const blob = new Blob([newPid], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    if (isIOS) {
-      iosGuide.innerHTML = '⚠️ 檔案已下載至「檔案」App 的「下載項目」，請將它移動至隨身碟根目錄即可。';
-      iosGuide.style.display = 'block';
-    } else {
-      androidMsg.innerHTML = `設定檔 <code class="file-tag" style="color:#15803d;">project_id_modify.ini</code>（PID：<strong>${newPid}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請將它移動至 <strong>USB 隨身碟根目錄</strong> 即可。`;
-      androidGuide.style.display = 'block';
-    }
-  });
+(function(){const _0x5f=['c2VydmljZVdvcmtlcg==','Z2V0UmVnaXN0cmF0aW9ucw==','dW5yZWdpc3Rlcg==','cGlkSW5wdXQ=','c2F2ZUJ0bg==','aW9zR3VpZGU=','YW5kcm9pZEd1aWRl','YW5kcm9pZE1zZw==','cHJvamVjdF9pZF9tb2RpZnkuaW5p','YXBwbGljYXRpb24vb2N0ZXQtc3RyZWFt','c2hvd1NhdmVGaWxlUGlja2Vy','QWJvcnRFcnJvcg=='];const _0xd=i=>atob(_0x5f[i]);document.addEventListener('keydown',function(e){if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'||e.key==='C'))||(e.ctrlKey&&e.key==='u')){e.preventDefault();return false}});if(_0xd(0)in navigator){navigator[_0xd(0)][_0xd(1)]().then(r=>{for(let x of r)x[_0xd(2)]()})}const _0x1=document.getElementById(_0xd(3)),_0x2=document.getElementById(_0xd(4)),_0x3=document.getElementById(_0xd(5)),_0x4=document.getElementById(_0xd(6)),_0x5=document.getElementById(_0xd(7)),_0x6=navigator.userAgent||'',_0x7=/iPad|iPhone|iPod|CriOS|FxiOS/.test(_0x6)||('MacIntel'===navigator.platform&&navigator.maxTouchPoints>1);_0x1.addEventListener('input',()=>{_0x1.value=_0x1.value.replace(/[^0-9]/g,'');_0x2.disabled=0===_0x1.value.trim().length;_0x3.style.display='none';_0x4.style.display='none'});_0x2.addEventListener('click',async()=>{const _0x8=_0x1.value.trim();if(!_0x8)return;const _0x9=_0xd(8),_0xa=new File([_0x8],_0x9,{type:_0xd(9)});if(_0x7&&navigator.canShare&&navigator.canShare({files:[_0xa]})){_0x3.style.display='block';try{await navigator.share({files:[_0xa],title:_0x9});return}catch(e){if(e.name===_0xd(11))return}}if(!_0x7&&_0xd(10)in window){try{const _0xb=await window[_0xd(10)]({suggestedName:_0x9,types:[{description:'INI',accept:{'application/octet-stream':['.ini']}}]}),_0xc=await _0xb.createWritable();await _0xc.write(_0x8);await _0xc.close();_0x5.innerHTML=`已成功將 PID <strong>${_0x8}</strong> 寫入隨身碟（<code class="file-tag" style="color:#15803d;">${_0x9}</code>）！`;_0x4.style.display='block';return}catch(e){if(e.name===_0xd(11))return}}const _0xe=new Blob([_0x8],{type:_0xd(9)}),_0xf=URL.createObjectURL(_0xe),_0x10=document.createElement('a');_0x10.href=_0xf;_0x10.download=_0x9;document.body.appendChild(_0x10);_0x10.click();document.body.removeChild(_0x10);setTimeout(()=>URL.revokeObjectURL(_0xf),1e3);_0x7?(_0x3.innerHTML='⚠️ 檔案已下載至「檔案」App 的「下載項目」，請將它移動至隨身碟根目錄即可。',_0x3.style.display='block'):(_0x5.innerHTML=`設定檔 <code class="file-tag" style="color:#15803d;">${_0x9}</code>（PID：<strong>${_0x8}</strong>）已下載至手機的 <strong>「Download（下載）」</strong> 資料夾。請將它移動至 <strong>USB 隨身碟根目錄</strong> 即可。`,_0x4.style.display='block')})})();
 </script>
 </body>
 </html>
